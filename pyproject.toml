@@ -105,7 +105,7 @@ table_format = "long"
 
 [tool.typos.files]
 extend-exclude = [
-  "tap_hookdeck/openapi.json",
+  "src/tap_hookdeck/openapi.json",
   "tests/__snapshots__/test_schema_evolution/*.json",
 ]
 
@@ -144,12 +144,12 @@ env_list = [
 ]
 [tool.tox.env.dependencies]
 dependency_groups = [ "dev" ]
-commands = [ [ "deptry", "." ] ]
+commands = [ [ "deptry", "src", "scripts" ] ]
 [tool.tox.env.typing]
 dependency_groups = [ "testing", "typing" ]
 commands = [
-  [ "mypy", { replace = "posargs", default = [ "tap_hookdeck", "tests" ], extend = true } ],
-  [ "ty", "check", { replace = "posargs", default = [ "tap_hookdeck", "tests" ], extend = true } ],
+  [ "mypy", { replace = "posargs", default = [ "src", "tests" ], extend = true } ],
+  [ "ty", "check", { replace = "posargs", default = [ "src", "tests" ], extend = true } ],
 ]
 [tool.tox.env_run_base]
 runner = "uv-venv-lock-runner"
