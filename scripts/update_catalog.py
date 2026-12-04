@@ -18,7 +18,7 @@ import requests
 from tap_hookdeck.client import API_VERSION
 
 OPENAPI_URL = f"https://api.hookdeck.com/{API_VERSION}/openapi"
-PATH = "tap_hookdeck/openapi.json"
+PATH = "src/tap_hookdeck/openapi.json"
 
 logging.basicConfig(format="%(levelname)s - %(message)s", level=logging.INFO)
 logger = logging.getLogger()
