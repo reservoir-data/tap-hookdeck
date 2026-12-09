@@ -125,6 +125,17 @@
         "properties",
         "data",
         "properties",
+        "body_format"
+      ],
+      "metadata": {
+        "inclusion": "available"
+      }
+    },
+    {
+      "breadcrumb": [
+        "properties",
+        "data",
+        "properties",
         "path"
       ],
       "metadata": {
@@ -224,7 +235,7 @@
       },
       "data": {
         "additionalProperties": false,
-        "description": "Request data",
+        "description": "Request data if included",
         "properties": {
           "body": {
             "anyOf": [
@@ -243,7 +254,15 @@
                 "type": "array"
               }
             ],
-            "description": "JSON or string representation of the body"
+            "description": "JSON or string representation of the body. Binary multipart payloads expose parsed text fields and file metadata when they can be safely parsed."
+          },
+          "body_format": {
+            "default": "text",
+            "description": "Representation used for the raw request body",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "headers": {
             "anyOf": [

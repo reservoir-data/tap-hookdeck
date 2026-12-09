@@ -51,6 +51,15 @@
     {
       "breadcrumb": [
         "properties",
+        "delivery_group"
+      ],
+      "metadata": {
+        "inclusion": "available"
+      }
+    },
+    {
+      "breadcrumb": [
+        "properties",
         "event_data_id"
       ],
       "metadata": {
@@ -160,6 +169,17 @@
       "breadcrumb": [
         "properties",
         "data"
+      ],
+      "metadata": {
+        "inclusion": "available"
+      }
+    },
+    {
+      "breadcrumb": [
+        "properties",
+        "data",
+        "properties",
+        "body_format"
       ],
       "metadata": {
         "inclusion": "available"
@@ -338,7 +358,15 @@
                 "type": "array"
               }
             ],
-            "description": "JSON or string representation of the body"
+            "description": "JSON or string representation of the body. Binary multipart payloads expose a sanitized string with file contents and undecodable parts omitted."
+          },
+          "body_format": {
+            "default": "text",
+            "description": "Representation used for the raw request body",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "headers": {
             "anyOf": [
@@ -422,6 +450,13 @@
         ],
         "type": [
           "object",
+          "null"
+        ]
+      },
+      "delivery_group": {
+        "description": "Delivery group computed from the destination delivery groups config",
+        "type": [
+          "string",
           "null"
         ]
       },
