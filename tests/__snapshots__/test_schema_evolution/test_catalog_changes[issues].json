@@ -563,7 +563,16 @@
                             "type": "array"
                           }
                         ],
-                        "description": "JSON or string representation of the body"
+                        "description": "JSON or string representation of the body. Binary multipart payloads expose a sanitized string with file contents and undecodable parts omitted."
+                      },
+                      "body_format": {
+                        "default": "text",
+                        "description": "Representation used for the raw request body",
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "x-docs-hide": true
                       },
                       "headers": {
                         "anyOf": [
@@ -647,6 +656,13 @@
                     ],
                     "type": [
                       "object",
+                      "null"
+                    ]
+                  },
+                  "delivery_group": {
+                    "description": "Delivery group computed from the destination delivery groups config",
+                    "type": [
+                      "string",
                       "null"
                     ]
                   },
@@ -865,7 +881,7 @@
                             "type": "array"
                           }
                         ],
-                        "description": "JSON or string representation of the body"
+                        "description": "JSON or string representation of the body. Binary multipart payloads expose parsed text fields and file metadata when they can be safely parsed."
                       },
                       "headers": {
                         "anyOf": [
@@ -978,7 +994,7 @@
                             "type": "array"
                           }
                         ],
-                        "description": "JSON or string representation of the body"
+                        "description": "JSON or string representation of the body. Binary multipart payloads expose parsed text fields and file metadata when they can be safely parsed."
                       },
                       "headers": {
                         "anyOf": [
@@ -1526,6 +1542,22 @@
                                 "x-docs-type": "GCP_SERVICE_ACCOUNT"
                               },
                               {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "webhook_secret_key": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  }
+                                },
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "x-docs-type": "STANDARD_WEBHOOKS"
+                              },
+                              {
                                 "x-docs-hide": true,
                                 "x-docs-nullable": true
                               }
@@ -1542,6 +1574,78 @@
                               "null"
                             ]
                           },
+                          "delivery_groups": {
+                            "additionalProperties": false,
+                            "description": "Delivery groups configuration for this destination",
+                            "properties": {
+                              "key": {
+                                "description": "Payload field path used to compute the delivery group, e.g. `body.customer_id`. Scalar values group as-is (non-scalar values are JSON-serialized); events where the path does not resolve group under `__unknown__`.",
+                                "maxLength": 256,
+                                "minLength": 1,
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "overrides": {
+                                "additionalProperties": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "rate_limit": {
+                                      "maximum": 100000,
+                                      "minimum": 1,
+                                      "type": "integer"
+                                    },
+                                    "rate_limit_period": {
+                                      "description": "Default delivery rate limit period per group",
+                                      "enum": [
+                                        "second",
+                                        "minute",
+                                        "hour"
+                                      ],
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "rate_limit",
+                                    "rate_limit_period"
+                                  ],
+                                  "type": "object"
+                                },
+                                "description": "Delivery rate limit overrides keyed by computed delivery group",
+                                "properties": {},
+                                "type": [
+                                  "object",
+                                  "null"
+                                ]
+                              },
+                              "rate_limit": {
+                                "description": "Default delivery rate limit per group.",
+                                "maximum": 100000,
+                                "minimum": 1,
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "rate_limit_period": {
+                                "description": "Default delivery rate limit period per group",
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "key",
+                              "rate_limit",
+                              "rate_limit_period"
+                            ],
+                            "type": [
+                              "object",
+                              "null"
+                            ]
+                          },
                           "http_method": {
                             "type": [
                               "string",
@@ -1555,13 +1659,20 @@
                             ]
                           },
                           "rate_limit": {
-                            "format": "float",
+                            "minimum": 0,
                             "type": [
-                              "number",
+                              "integer",
                               "null"
                             ]
                           },
                           "rate_limit_period": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "tls_mode": {
+                            "description": "TLS negotiation policy for deliveries. `POST_QUANTUM_HYBRID` requires TLS 1.3 with hybrid post-quantum key exchange (ML-KEM) and an https:// URL.",
                             "type": [
                               "string",
                               "null"
@@ -1823,6 +1934,22 @@
                                   "null"
                                 ],
                                 "x-docs-type": "GCP_SERVICE_ACCOUNT"
+                              },
+                              {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "webhook_secret_key": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  }
+                                },
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "x-docs-type": "STANDARD_WEBHOOKS"
                               },
                               {
                                 "x-docs-hide": true,
@@ -2111,6 +2238,22 @@
                                 "x-docs-type": "GCP_SERVICE_ACCOUNT"
                               },
                               {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "webhook_secret_key": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  }
+                                },
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "x-docs-type": "STANDARD_WEBHOOKS"
+                              },
+                              {
                                 "x-docs-hide": true,
                                 "x-docs-nullable": true
                               }
@@ -2127,6 +2270,78 @@
                               "null"
                             ]
                           },
+                          "delivery_groups": {
+                            "additionalProperties": false,
+                            "description": "Delivery groups configuration for this destination",
+                            "properties": {
+                              "key": {
+                                "description": "Payload field path used to compute the delivery group, e.g. `body.customer_id`. Scalar values group as-is (non-scalar values are JSON-serialized); events where the path does not resolve group under `__unknown__`.",
+                                "maxLength": 256,
+                                "minLength": 1,
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "overrides": {
+                                "additionalProperties": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "rate_limit": {
+                                      "maximum": 100000,
+                                      "minimum": 1,
+                                      "type": "integer"
+                                    },
+                                    "rate_limit_period": {
+                                      "description": "Default delivery rate limit period per group",
+                                      "enum": [
+                                        "second",
+                                        "minute",
+                                        "hour"
+                                      ],
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "rate_limit",
+                                    "rate_limit_period"
+                                  ],
+                                  "type": "object"
+                                },
+                                "description": "Delivery rate limit overrides keyed by computed delivery group",
+                                "properties": {},
+                                "type": [
+                                  "object",
+                                  "null"
+                                ]
+                              },
+                              "rate_limit": {
+                                "description": "Default delivery rate limit per group.",
+                                "maximum": 100000,
+                                "minimum": 1,
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "rate_limit_period": {
+                                "description": "Default delivery rate limit period per group",
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "key",
+                              "rate_limit",
+                              "rate_limit_period"
+                            ],
+                            "type": [
+                              "object",
+                              "null"
+                            ]
+                          },
                           "http_method": {
                             "type": [
                               "string",
@@ -2140,9 +2355,9 @@
                             ]
                           },
                           "rate_limit": {
-                            "format": "float",
+                            "minimum": 0,
                             "type": [
-                              "number",
+                              "integer",
                               "null"
                             ]
                           },
@@ -2158,6 +2373,262 @@
                           "null"
                         ],
                         "x-docs-type": "MOCK_API"
+                      },
+                      {
+                        "additionalProperties": false,
+                        "description": "The type config for SQS. Requires type to be `SQS`.",
+                        "properties": {
+                          "auth": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "access_key_id": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "secret_access_key": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "x-docs-type": "Amazon SQS"
+                          },
+                          "delivery_groups": {
+                            "additionalProperties": false,
+                            "description": "Delivery groups configuration for this destination",
+                            "properties": {
+                              "key": {
+                                "description": "Payload field path used to compute the delivery group, e.g. `body.customer_id`. Scalar values group as-is (non-scalar values are JSON-serialized); events where the path does not resolve group under `__unknown__`.",
+                                "maxLength": 256,
+                                "minLength": 1,
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "overrides": {
+                                "additionalProperties": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "rate_limit": {
+                                      "maximum": 100000,
+                                      "minimum": 1,
+                                      "type": "integer"
+                                    },
+                                    "rate_limit_period": {
+                                      "description": "Default delivery rate limit period per group",
+                                      "enum": [
+                                        "second",
+                                        "minute",
+                                        "hour"
+                                      ],
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "rate_limit",
+                                    "rate_limit_period"
+                                  ],
+                                  "type": "object"
+                                },
+                                "description": "Delivery rate limit overrides keyed by computed delivery group",
+                                "properties": {},
+                                "type": [
+                                  "object",
+                                  "null"
+                                ]
+                              },
+                              "rate_limit": {
+                                "description": "Default delivery rate limit per group.",
+                                "maximum": 100000,
+                                "minimum": 1,
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "rate_limit_period": {
+                                "description": "Default delivery rate limit period per group",
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "key",
+                              "rate_limit",
+                              "rate_limit_period"
+                            ],
+                            "type": [
+                              "object",
+                              "null"
+                            ]
+                          },
+                          "message_group_id": {
+                            "additionalProperties": false,
+                            "description": "FIFO queues only. Null uses the destination ID as the message group ID.",
+                            "properties": {
+                              "type": {
+                                "description": "Use a fixed group ID or resolve a field from the JSON body on every attempt.",
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "value": {
+                                "description": "Fixed group ID or a JSON body field path such as body.customer_id.",
+                                "oneOf": [
+                                  {
+                                    "maxLength": 256,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "maxLength": 128,
+                                    "type": "string"
+                                  }
+                                ],
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "value"
+                            ],
+                            "type": [
+                              "object",
+                              "null"
+                            ]
+                          },
+                          "queue_url": {
+                            "description": "Amazon SQS queue URL, e.g. https://sqs.us-east-1.amazonaws.com/123456789012/my-queue",
+                            "format": "URL",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "rate_limit": {
+                            "minimum": 0,
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "rate_limit_period": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "queue_url"
+                        ],
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "x-docs-type": "SQS"
+                      },
+                      {
+                        "additionalProperties": false,
+                        "description": "The type config for MCP_EVENTS. Requires type to be `MCP_EVENTS`.",
+                        "properties": {
+                          "auth": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "webhook_secret_key": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "x-docs-type": "MCP Events Subscription"
+                          },
+                          "subscription": {
+                            "additionalProperties": false,
+                            "description": "The MCP Events subscription the destination delivers for",
+                            "properties": {
+                              "event": {
+                                "description": "The event subscribed to, e.g. repo.pull_request",
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "expires_at": {
+                                "description": "ISO-8601 timestamp when the subscription expires if not refreshed",
+                                "format": "date-time",
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "goal": {
+                                "description": "What the user asked for, sent back with deliveries through the dispatch event",
+                                "maxLength": 2000,
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "id": {
+                                "description": "The subscription's ID, sent with every delivery as X-MCP-Subscription-Id",
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "via": {
+                                "description": "The dispatch event the subscription was made through, e.g. hookdeck.webhook",
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "event"
+                            ],
+                            "type": [
+                              "object",
+                              "null"
+                            ]
+                          },
+                          "url": {
+                            "format": "URL",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "url",
+                          "subscription"
+                        ],
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "x-docs-type": "MCP_EVENTS"
                       }
                     ],
                     "properties": {},
@@ -2270,7 +2741,7 @@
                   },
                   "data": {
                     "additionalProperties": false,
-                    "description": "Request data",
+                    "description": "Request data if included",
                     "properties": {
                       "body": {
                         "anyOf": [
@@ -2289,7 +2760,16 @@
                             "type": "array"
                           }
                         ],
-                        "description": "JSON or string representation of the body"
+                        "description": "JSON or string representation of the body. Binary multipart payloads expose parsed text fields and file metadata when they can be safely parsed."
+                      },
+                      "body_format": {
+                        "default": "text",
+                        "description": "Representation used for the raw request body",
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "x-docs-hide": true
                       },
                       "headers": {
                         "anyOf": [
@@ -2569,10 +3049,69 @@
             "additionalProperties": false,
             "description": "Reference to the destination backpressure an issue is being created for.",
             "properties": {
+              "delivery_groups": {
+                "items": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
               "destination_id": {
                 "type": [
                   "string",
                   "null"
+                ]
+              },
+              "triggered_by": {
+                "anyOf": [
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "type": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "type"
+                    ],
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "delivery_group": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "type": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "delivery_group"
+                    ],
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  }
                 ]
               }
             },

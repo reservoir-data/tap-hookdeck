@@ -298,6 +298,15 @@
     {
       "breadcrumb": [
         "properties",
+        "multipart_compat_enabled"
+      ],
+      "metadata": {
+        "inclusion": "available"
+      }
+    },
+    {
+      "breadcrumb": [
+        "properties",
         "disabled_at"
       ],
       "metadata": {
@@ -466,6 +475,13 @@
         "description": "ID of the connection",
         "type": "string"
       },
+      "multipart_compat_enabled": {
+        "description": "Present and true when the connection handles multipart/form-data bodies as a legacy string. Create a new connection for binary-safe handling.",
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
       "name": {
         "description": "Unique name of the connection for this source",
         "type": [
@@ -482,7 +498,7 @@
         ]
       },
       "rules": {
-        "description": "Array of rules configured on the connection",
+        "description": "Array of rules configured on the connection. Filter, transform and deduplicate rules run in array order",
         "items": {
           "anyOf": [
             {

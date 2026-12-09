@@ -42,24 +42,6 @@
     {
       "breadcrumb": [
         "properties",
-        "encrypted_env"
-      ],
-      "metadata": {
-        "inclusion": "available"
-      }
-    },
-    {
-      "breadcrumb": [
-        "properties",
-        "iv"
-      ],
-      "metadata": {
-        "inclusion": "available"
-      }
-    },
-    {
-      "breadcrumb": [
-        "properties",
         "env"
       ],
       "metadata": {
@@ -115,12 +97,6 @@
           "null"
         ]
       },
-      "encrypted_env": {
-        "type": [
-          "string",
-          "null"
-        ]
-      },
       "env": {
         "additionalProperties": {
           "type": "string"
@@ -135,12 +111,6 @@
       "id": {
         "description": "ID of the transformation",
         "type": "string"
-      },
-      "iv": {
-        "type": [
-          "string",
-          "null"
-        ]
       },
       "name": {
         "description": "A unique, human-friendly name for the transformation",

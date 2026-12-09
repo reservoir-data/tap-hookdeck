@@ -343,7 +343,7 @@
                 "type": "array"
               }
             ],
-            "description": "JSON or string representation of the body"
+            "description": "JSON or string representation of the body. Binary multipart payloads expose parsed text fields and file metadata when they can be safely parsed."
           },
           "headers": {
             "anyOf": [
@@ -456,7 +456,7 @@
                 "type": "array"
               }
             ],
-            "description": "JSON or string representation of the body"
+            "description": "JSON or string representation of the body. Binary multipart payloads expose parsed text fields and file metadata when they can be safely parsed."
           },
           "headers": {
             "anyOf": [

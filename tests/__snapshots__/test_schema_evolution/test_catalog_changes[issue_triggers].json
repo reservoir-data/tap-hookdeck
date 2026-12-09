@@ -147,19 +147,6 @@
         "properties",
         "channels",
         "properties",
-        "discord",
-        "properties",
-        "webhook_url"
-      ],
-      "metadata": {
-        "inclusion": "available"
-      }
-    },
-    {
-      "breadcrumb": [
-        "properties",
-        "channels",
-        "properties",
         "betteruptime"
       ],
       "metadata": {
@@ -256,7 +243,70 @@
         "properties",
         "channels",
         "properties",
+        "sentry"
+      ],
+      "metadata": {
+        "inclusion": "available"
+      }
+    },
+    {
+      "breadcrumb": [
+        "properties",
+        "channels",
+        "properties",
+        "sentry",
+        "properties",
+        "project_id"
+      ],
+      "metadata": {
+        "inclusion": "available"
+      }
+    },
+    {
+      "breadcrumb": [
+        "properties",
+        "channels",
+        "properties",
+        "sentry",
+        "properties",
+        "project_slug"
+      ],
+      "metadata": {
+        "inclusion": "available"
+      }
+    },
+    {
+      "breadcrumb": [
+        "properties",
+        "channels",
+        "properties",
+        "sentry",
+        "properties",
+        "project_name"
+      ],
+      "metadata": {
+        "inclusion": "available"
+      }
+    },
+    {
+      "breadcrumb": [
+        "properties",
+        "channels",
+        "properties",
         "email"
+      ],
+      "metadata": {
+        "inclusion": "available"
+      }
+    },
+    {
+      "breadcrumb": [
+        "properties",
+        "channels",
+        "properties",
+        "email",
+        "properties",
+        "member_emails"
       ],
       "metadata": {
         "inclusion": "available"
@@ -359,12 +409,6 @@
                   "string",
                   "null"
                 ]
-              },
-              "webhook_url": {
-                "type": [
-                  "string",
-                  "null"
-                ]
               }
             },
             "required": [
@@ -379,7 +423,19 @@
           "email": {
             "additionalProperties": false,
             "description": "Email channel for an issue trigger",
-            "properties": {},
+            "properties": {
+              "member_emails": {
+                "description": "Current organization member emails to notify. Recipients are stored by membership ID, so email changes are reflected automatically. Members who have left the organization are ignored. Null or omitted means all eligible members; an empty array means nobody.",
+                "items": {
+                  "format": "email",
+                  "type": "string"
+                },
+                "type": [
+                  "array",
+                  "null"
+                ]
+              }
+            },
             "type": [
               "object",
               "null"
@@ -444,6 +500,40 @@
               "null"
             ]
           },
+          "sentry": {
+            "additionalProperties": false,
+            "description": "Project selection for a 'Sentry' issue trigger",
+            "properties": {
+              "project_id": {
+                "maxLength": 64,
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "project_name": {
+                "maxLength": 255,
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "project_slug": {
+                "maxLength": 255,
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "project_id"
+            ],
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "slack": {
             "additionalProperties": false,
             "description": "Channel for a 'Slack' issue trigger",
@@ -487,7 +577,7 @@
                     "type": "array"
                   }
                 ],
-                "description": "A pattern to match on the connection name or array of connection IDs. Use `*` as wildcard.",
+                "description": "A pattern to match on the connection name or array of connection IDs. Use `*` as wildcard. Prefix a pattern with `!` to match all connections except names matching that pattern.",
                 "x-docs-force-simple-type": true
               },
               "strategy": {
@@ -530,7 +620,7 @@
                     "type": "array"
                   }
                 ],
-                "description": "A pattern to match on the transformation name or array of transformation IDs. Use `*` as wildcard.",
+                "description": "A pattern to match on the transformation name or array of transformation IDs. Use `*` as wildcard. Prefix a pattern with `!` to match all transformations except names matching that pattern.",
                 "x-docs-force-simple-type": true
               }
             },
@@ -569,7 +659,7 @@
                     "type": "array"
                   }
                 ],
-                "description": "A pattern to match on the destination name or array of destination IDs. Use `*` as wildcard.",
+                "description": "A pattern to match on the destination name or array of destination IDs. Use `*` as wildcard. Prefix a pattern with `!` to match all destinations except names matching that pattern.",
                 "x-docs-force-simple-type": true
               }
             },
@@ -626,7 +716,7 @@
                     "type": "array"
                   }
                 ],
-                "description": "A pattern to match on the source name or array of source IDs. Use `*` as wildcard.",
+                "description": "A pattern to match on the source name or array of source IDs. Use `*` as wildcard. Prefix a pattern with `!` to match all sources except names matching that pattern.",
                 "x-docs-force-simple-type": true
               }
             },
