@@ -2596,7 +2596,7 @@
                                 ]
                               },
                               "via": {
-                                "description": "The dispatch event the subscription was made through, e.g. hookdeck.webhook",
+                                "description": "The dispatch event the subscription was made through, e.g. hookdeck.event",
                                 "type": [
                                   "string",
                                   "null"
@@ -2896,6 +2896,42 @@
                     "description": "ID of the project",
                     "type": [
                       "string",
+                      "null"
+                    ]
+                  },
+                  "tls": {
+                    "additionalProperties": false,
+                    "description": "TLS details of the sender's connection to Hookdeck. Null when the request was not received over TLS",
+                    "properties": {
+                      "cipher": {
+                        "description": "TLS cipher suite",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "key_exchange_group": {
+                        "description": "Key exchange group, e.g. `X25519MLKEM768` for hybrid post-quantum key exchange, or `X25519` or `P-256` for classical key exchange. `UNK` when TLS was used but no group was reported (not proof of a classical exchange), `NONE` when no named group was used (e.g. RSA key exchange on TLS 1.2). Null when the edge reported no TLS metadata",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "version": {
+                        "description": "TLS version, e.g. `TLSv1.3`",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "version",
+                      "cipher",
+                      "key_exchange_group"
+                    ],
+                    "type": [
+                      "object",
                       "null"
                     ]
                   },

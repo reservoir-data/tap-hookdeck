@@ -2177,7 +2177,7 @@
           "via": {
             "type": "string",
             "nullable": true,
-            "description": "The dispatch event the subscription was made through, e.g. hookdeck.webhook"
+            "description": "The dispatch event the subscription was made through, e.g. hookdeck.event"
           },
           "goal": {
             "type": "string",
@@ -2612,6 +2612,33 @@
         ],
         "additionalProperties": false
       },
+      "RequestTls": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "description": "TLS version, e.g. `TLSv1.3`"
+          },
+          "cipher": {
+            "type": "string",
+            "nullable": true,
+            "description": "TLS cipher suite"
+          },
+          "key_exchange_group": {
+            "type": "string",
+            "nullable": true,
+            "description": "Key exchange group, e.g. `X25519MLKEM768` for hybrid post-quantum key exchange, or `X25519` or `P-256` for classical key exchange. `UNK` when TLS was used but no group was reported (not proof of a classical exchange), `NONE` when no named group was used (e.g. RSA key exchange on TLS 1.2). Null when the edge reported no TLS metadata"
+          }
+        },
+        "required": [
+          "version",
+          "cipher",
+          "key_exchange_group"
+        ],
+        "additionalProperties": false,
+        "nullable": true,
+        "description": "TLS details of the sender's connection to Hookdeck. Null when the request was not received over TLS"
+      },
       "Request": {
         "type": "object",
         "properties": {
@@ -2670,6 +2697,9 @@
             "type": "string",
             "format": "date-time",
             "description": "\tDate the event was created"
+          },
+          "tls": {
+            "$ref": "#/components/schemas/RequestTls"
           },
           "data": {
             "$ref": "#/components/schemas/ShortEventData"
@@ -2730,7 +2760,6 @@
           "STANDARD_WEBHOOKS",
           "MCP_EVENTS",
           "MANAGED",
-          "HOOKDECK_OUTPOST",
           "SANITY",
           "BIGCOMMERCE",
           "CLAUDE",
@@ -3348,6 +3377,27 @@
           "USESEND",
           "VITABLE_HEALTH",
           "WHOOP",
+          "AHASEND",
+          "BILLIT",
+          "CHATWOOT",
+          "CHATWORK",
+          "FINCH",
+          "FRAME_IO",
+          "GREENHOUSE",
+          "JURO",
+          "MIXMAX",
+          "OUTLINE",
+          "PATREON",
+          "PERSONIO",
+          "PINWHEEL",
+          "PORT_IO",
+          "PRINTFUL",
+          "ROOTLY",
+          "SALESFORGE",
+          "SCALR",
+          "SYNTHESIA",
+          "XOBIN",
+          "ZOCDOC",
           "GREENDOT",
           "ZEROHASH",
           "AIRTABLE",
@@ -5806,11 +5856,46 @@
         "additionalProperties": false,
         "x-docs-type": "INTERCOM"
       },
+      "SourceAdditionalWebhookSecretKey": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "Tells this secret apart from the others on the source, so a person reading the list can pick the right row. Unique within the list, ignoring case and surrounding whitespace."
+          },
+          "secret_key": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "The Standard Webhooks secret the MCP client sent when it created the subscription (`delivery.secret`): `whsec_` followed by the base64 encoding of 24 to 64 bytes. Other values are rejected. Unique within the list and different from `webhook_secret_key`."
+          },
+          "subscription_id": {
+            "type": "string",
+            "maxLength": 255,
+            "nullable": true,
+            "description": "The MCP Events subscription this secret belongs to. A delivery whose `x-mcp-subscription-id` header equals it is checked against this secret first; the source's other secrets still apply if it doesn't verify. Unique within the list when set."
+          }
+        },
+        "required": [
+          "label",
+          "secret_key"
+        ],
+        "additionalProperties": false,
+        "description": "The signing secret of one MCP Events subscription delivering to the source."
+      },
       "SourceConfigWebhookAuthMCPEvents": {
         "type": "object",
         "properties": {
           "webhook_secret_key": {
             "type": "string"
+          },
+          "additional_webhook_secret_keys": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SourceAdditionalWebhookSecretKey"
+            },
+            "maxItems": 50,
+            "description": "Signing secrets in addition to `webhook_secret_key`, from 0 to 50, usually one per MCP Events subscription delivering to the source. A delivery verifies when `webhook_secret_key` or any entry's `secret_key` signed it. Leaving the property out of an update keeps the stored list; an empty list removes every entry; a list replaces the stored one."
           }
         },
         "required": [
@@ -14270,6 +14355,279 @@
         "additionalProperties": false,
         "x-docs-type": "WHOOP"
       },
+      "SourceConfigWebhookAuthAhaSend": {
+        "type": "object",
+        "properties": {
+          "webhook_secret_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_secret_key"
+        ],
+        "additionalProperties": false,
+        "x-docs-type": "AHASEND"
+      },
+      "SourceConfigWebhookAuthBillit": {
+        "type": "object",
+        "properties": {
+          "webhook_secret_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_secret_key"
+        ],
+        "additionalProperties": false,
+        "x-docs-type": "BILLIT"
+      },
+      "SourceConfigWebhookAuthChatwoot": {
+        "type": "object",
+        "properties": {
+          "webhook_secret_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_secret_key"
+        ],
+        "additionalProperties": false,
+        "x-docs-type": "CHATWOOT"
+      },
+      "SourceConfigWebhookAuthChatwork": {
+        "type": "object",
+        "properties": {
+          "webhook_secret_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_secret_key"
+        ],
+        "additionalProperties": false,
+        "x-docs-type": "CHATWORK"
+      },
+      "SourceConfigWebhookAuthFinch": {
+        "type": "object",
+        "properties": {
+          "webhook_secret_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_secret_key"
+        ],
+        "additionalProperties": false,
+        "x-docs-type": "FINCH"
+      },
+      "SourceConfigWebhookAuthFrame.io": {
+        "type": "object",
+        "properties": {
+          "webhook_secret_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_secret_key"
+        ],
+        "additionalProperties": false,
+        "x-docs-type": "FRAME_IO"
+      },
+      "SourceConfigWebhookAuthGreenhouse": {
+        "type": "object",
+        "properties": {
+          "webhook_secret_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_secret_key"
+        ],
+        "additionalProperties": false,
+        "x-docs-type": "GREENHOUSE"
+      },
+      "SourceConfigWebhookAuthJuro": {
+        "type": "object",
+        "properties": {
+          "webhook_secret_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_secret_key"
+        ],
+        "additionalProperties": false,
+        "x-docs-type": "JURO"
+      },
+      "SourceConfigWebhookAuthMixmax": {
+        "type": "object",
+        "properties": {
+          "webhook_secret_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_secret_key"
+        ],
+        "additionalProperties": false,
+        "x-docs-type": "MIXMAX"
+      },
+      "SourceConfigWebhookAuthOutline": {
+        "type": "object",
+        "properties": {
+          "webhook_secret_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_secret_key"
+        ],
+        "additionalProperties": false,
+        "x-docs-type": "OUTLINE"
+      },
+      "SourceConfigWebhookAuthPatreon": {
+        "type": "object",
+        "properties": {
+          "webhook_secret_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_secret_key"
+        ],
+        "additionalProperties": false,
+        "x-docs-type": "PATREON"
+      },
+      "SourceConfigWebhookAuthPersonio": {
+        "type": "object",
+        "properties": {
+          "webhook_secret_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_secret_key"
+        ],
+        "additionalProperties": false,
+        "x-docs-type": "PERSONIO"
+      },
+      "SourceConfigWebhookAuthPinwheel": {
+        "type": "object",
+        "properties": {
+          "webhook_secret_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_secret_key"
+        ],
+        "additionalProperties": false,
+        "x-docs-type": "PINWHEEL"
+      },
+      "SourceConfigWebhookAuthPortport.io": {
+        "type": "object",
+        "properties": {
+          "webhook_secret_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_secret_key"
+        ],
+        "additionalProperties": false,
+        "x-docs-type": "PORT_IO"
+      },
+      "SourceConfigWebhookAuthPrintful": {
+        "type": "object",
+        "properties": {
+          "webhook_secret_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_secret_key"
+        ],
+        "additionalProperties": false,
+        "x-docs-type": "PRINTFUL"
+      },
+      "SourceConfigWebhookAuthRootly": {
+        "type": "object",
+        "properties": {
+          "webhook_secret_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_secret_key"
+        ],
+        "additionalProperties": false,
+        "x-docs-type": "ROOTLY"
+      },
+      "SourceConfigWebhookAuthSalesforge": {
+        "type": "object",
+        "properties": {
+          "webhook_secret_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_secret_key"
+        ],
+        "additionalProperties": false,
+        "x-docs-type": "SALESFORGE"
+      },
+      "SourceConfigWebhookAuthScalr": {
+        "type": "object",
+        "properties": {
+          "webhook_secret_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_secret_key"
+        ],
+        "additionalProperties": false,
+        "x-docs-type": "SCALR"
+      },
+      "SourceConfigWebhookAuthSynthesia": {
+        "type": "object",
+        "properties": {
+          "webhook_secret_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_secret_key"
+        ],
+        "additionalProperties": false,
+        "x-docs-type": "SYNTHESIA"
+      },
+      "SourceConfigWebhookAuthXobin": {
+        "type": "object",
+        "properties": {
+          "webhook_secret_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_secret_key"
+        ],
+        "additionalProperties": false,
+        "x-docs-type": "XOBIN"
+      },
+      "SourceConfigWebhookAuthZocdoc": {
+        "type": "object",
+        "properties": {
+          "webhook_secret_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_secret_key"
+        ],
+        "additionalProperties": false,
+        "x-docs-type": "ZOCDOC"
+      },
       "SourceConfigWebhookAuthGreenDot": {
         "type": "object",
         "properties": {
@@ -19211,6 +19569,69 @@
             "$ref": "#/components/schemas/SourceConfigWebhookAuthWHOOP"
           },
           {
+            "$ref": "#/components/schemas/SourceConfigWebhookAuthAhaSend"
+          },
+          {
+            "$ref": "#/components/schemas/SourceConfigWebhookAuthBillit"
+          },
+          {
+            "$ref": "#/components/schemas/SourceConfigWebhookAuthChatwoot"
+          },
+          {
+            "$ref": "#/components/schemas/SourceConfigWebhookAuthChatwork"
+          },
+          {
+            "$ref": "#/components/schemas/SourceConfigWebhookAuthFinch"
+          },
+          {
+            "$ref": "#/components/schemas/SourceConfigWebhookAuthFrame.io"
+          },
+          {
+            "$ref": "#/components/schemas/SourceConfigWebhookAuthGreenhouse"
+          },
+          {
+            "$ref": "#/components/schemas/SourceConfigWebhookAuthJuro"
+          },
+          {
+            "$ref": "#/components/schemas/SourceConfigWebhookAuthMixmax"
+          },
+          {
+            "$ref": "#/components/schemas/SourceConfigWebhookAuthOutline"
+          },
+          {
+            "$ref": "#/components/schemas/SourceConfigWebhookAuthPatreon"
+          },
+          {
+            "$ref": "#/components/schemas/SourceConfigWebhookAuthPersonio"
+          },
+          {
+            "$ref": "#/components/schemas/SourceConfigWebhookAuthPinwheel"
+          },
+          {
+            "$ref": "#/components/schemas/SourceConfigWebhookAuthPortport.io"
+          },
+          {
+            "$ref": "#/components/schemas/SourceConfigWebhookAuthPrintful"
+          },
+          {
+            "$ref": "#/components/schemas/SourceConfigWebhookAuthRootly"
+          },
+          {
+            "$ref": "#/components/schemas/SourceConfigWebhookAuthSalesforge"
+          },
+          {
+            "$ref": "#/components/schemas/SourceConfigWebhookAuthScalr"
+          },
+          {
+            "$ref": "#/components/schemas/SourceConfigWebhookAuthSynthesia"
+          },
+          {
+            "$ref": "#/components/schemas/SourceConfigWebhookAuthXobin"
+          },
+          {
+            "$ref": "#/components/schemas/SourceConfigWebhookAuthZocdoc"
+          },
+          {
             "$ref": "#/components/schemas/SourceConfigWebhookAuthGreenDot"
           },
           {
@@ -19899,7 +20320,6 @@
               "HTTP",
               "MCP_EVENTS",
               "MANAGED",
-              "HOOKDECK_OUTPOST",
               "SANITY",
               "BASELINKER",
               "BIGCOMMERCE",
@@ -20526,6 +20946,27 @@
               "USESEND",
               "VITABLE_HEALTH",
               "WHOOP",
+              "AHASEND",
+              "BILLIT",
+              "CHATWOOT",
+              "CHATWORK",
+              "FINCH",
+              "FRAME_IO",
+              "GREENHOUSE",
+              "JURO",
+              "MIXMAX",
+              "OUTLINE",
+              "PATREON",
+              "PERSONIO",
+              "PINWHEEL",
+              "PORT_IO",
+              "PRINTFUL",
+              "ROOTLY",
+              "SALESFORGE",
+              "SCALR",
+              "SYNTHESIA",
+              "XOBIN",
+              "ZOCDOC",
               "GREENDOT",
               "ZEROHASH",
               "ZIFT",
@@ -20888,6 +21329,14 @@
         "properties": {
           "webhook_secret_key": {
             "type": "string"
+          },
+          "additional_webhook_secret_keys": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SourceAdditionalWebhookSecretKey"
+            },
+            "maxItems": 50,
+            "description": "Signing secrets in addition to `webhook_secret_key`, from 0 to 50, usually one per MCP Events subscription delivering to the source. A delivery verifies when `webhook_secret_key` or any entry's `secret_key` signed it. Leaving the property out of an update keeps the stored list; an empty list removes every entry; a list replaces the stored one."
           }
         },
         "required": [
@@ -20933,30 +21382,6 @@
         },
         "additionalProperties": false,
         "x-docs-type": "MANAGED"
-      },
-      "SourceConfigManagedAuth": {
-        "type": "object",
-        "properties": {},
-        "additionalProperties": false,
-        "nullable": true,
-        "x-docs-type": "Managed"
-      },
-      "SourceTypeConfigHOOKDECK_OUTPOST": {
-        "type": "object",
-        "properties": {
-          "auth": {
-            "$ref": "#/components/schemas/SourceConfigManagedAuth"
-          },
-          "allowed_http_methods": {
-            "$ref": "#/components/schemas/SourceAllowedHTTPMethod"
-          },
-          "custom_response": {
-            "$ref": "#/components/schemas/SourceCustomResponse"
-          }
-        },
-        "additionalProperties": false,
-        "description": "The type config for HOOKDECK_OUTPOST. Requires type to be `HOOKDECK_OUTPOST`.",
-        "x-docs-type": "HOOKDECK_OUTPOST"
       },
       "SourceConfigSanityAuth": {
         "type": "object",
@@ -39753,23 +40178,65 @@
         "x-docs-type": "FOURTHWALL",
         "x-docs-external-url": "https://docs.fourthwall.com/webhooks/signature-verification"
       },
-      "SourceConfigLagoAuth": {
+      "SourceConfigLagoAuthStandardWebhooks": {
         "type": "object",
         "properties": {
           "webhook_secret_key": {
             "type": "string"
           }
         },
-        "required": [
-          "webhook_secret_key"
-        ],
+        "additionalProperties": false,
+        "x-docs-type": "STANDARD_WEBHOOKS"
+      },
+      "SourceConfigLagoAuthHMAC": {
+        "type": "object",
+        "properties": {
+          "webhook_secret_key": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "x-docs-type": "LAGO"
+      },
+      "SourceConfigLagoAuthEmpty": {
+        "type": "object",
+        "properties": {
+          "webhook_secret_key": {
+            "type": "string"
+          }
+        },
         "additionalProperties": false,
         "nullable": true,
-        "x-docs-type": "Lago"
+        "x-docs-hide": true,
+        "x-docs-nullable": true
+      },
+      "SourceConfigLagoAuth": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SourceConfigLagoAuthStandardWebhooks"
+          },
+          {
+            "$ref": "#/components/schemas/SourceConfigLagoAuthHMAC"
+          },
+          {
+            "$ref": "#/components/schemas/SourceConfigLagoAuthEmpty"
+          }
+        ]
       },
       "SourceTypeConfigLAGO": {
         "type": "object",
         "properties": {
+          "auth_type": {
+            "type": "string",
+            "enum": [
+              "STANDARD_WEBHOOKS",
+              "LAGO"
+            ],
+            "nullable": true
+          },
           "auth": {
             "$ref": "#/components/schemas/SourceConfigLagoAuth"
           },
@@ -39783,7 +40250,7 @@
         "additionalProperties": false,
         "description": "The type config for LAGO. Requires type to be `LAGO`.",
         "x-docs-type": "LAGO",
-        "x-docs-external-url": "https://docs.getlago.com/api-reference/webhooks/format---signature"
+        "x-docs-external-url": "https://getlago.com/docs/api-reference/webhooks/format---signature"
       },
       "SourceConfigZendeskAuth": {
         "type": "object",
@@ -41604,6 +42071,678 @@
         "x-docs-type": "WHOOP",
         "x-docs-external-url": "https://developer.whoop.com/docs/developing/webhooks/"
       },
+      "SourceConfigAhaSendAuth": {
+        "type": "object",
+        "properties": {
+          "webhook_secret_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_secret_key"
+        ],
+        "additionalProperties": false,
+        "nullable": true,
+        "x-docs-type": "AhaSend"
+      },
+      "SourceTypeConfigAHASEND": {
+        "type": "object",
+        "properties": {
+          "auth": {
+            "$ref": "#/components/schemas/SourceConfigAhaSendAuth"
+          },
+          "allowed_http_methods": {
+            "$ref": "#/components/schemas/SourceAllowedHTTPMethod"
+          },
+          "custom_response": {
+            "$ref": "#/components/schemas/SourceCustomResponse"
+          }
+        },
+        "additionalProperties": false,
+        "description": "The type config for AHASEND. Requires type to be `AHASEND`.",
+        "x-docs-type": "AHASEND",
+        "x-docs-external-url": "https://ahasend.com/docs/api-reference/webhooks/security"
+      },
+      "SourceConfigBillitAuth": {
+        "type": "object",
+        "properties": {
+          "webhook_secret_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_secret_key"
+        ],
+        "additionalProperties": false,
+        "nullable": true,
+        "x-docs-type": "Billit"
+      },
+      "SourceTypeConfigBILLIT": {
+        "type": "object",
+        "properties": {
+          "allowed_http_methods": {
+            "$ref": "#/components/schemas/SourceAllowedHTTPMethod"
+          },
+          "auth": {
+            "$ref": "#/components/schemas/SourceConfigBillitAuth"
+          },
+          "custom_response": {
+            "$ref": "#/components/schemas/SourceCustomResponse"
+          }
+        },
+        "additionalProperties": false,
+        "description": "The type config for BILLIT. Requires type to be `BILLIT`.",
+        "x-docs-type": "BILLIT",
+        "x-docs-external-url": "https://docs.billit.be/docs/verify-signature"
+      },
+      "SourceConfigChatwootAuth": {
+        "type": "object",
+        "properties": {
+          "webhook_secret_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_secret_key"
+        ],
+        "additionalProperties": false,
+        "nullable": true,
+        "x-docs-type": "Chatwoot"
+      },
+      "SourceTypeConfigCHATWOOT": {
+        "type": "object",
+        "properties": {
+          "auth": {
+            "$ref": "#/components/schemas/SourceConfigChatwootAuth"
+          },
+          "allowed_http_methods": {
+            "$ref": "#/components/schemas/SourceAllowedHTTPMethod"
+          },
+          "custom_response": {
+            "$ref": "#/components/schemas/SourceCustomResponse"
+          }
+        },
+        "additionalProperties": false,
+        "description": "The type config for CHATWOOT. Requires type to be `CHATWOOT`.",
+        "x-docs-type": "CHATWOOT",
+        "x-docs-external-url": "https://www.chatwoot.com/hc/user-guide/articles/1677693021-how-to-use-webhooks"
+      },
+      "SourceConfigChatworkAuth": {
+        "type": "object",
+        "properties": {
+          "webhook_secret_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_secret_key"
+        ],
+        "additionalProperties": false,
+        "nullable": true,
+        "x-docs-type": "Chatwork"
+      },
+      "SourceTypeConfigCHATWORK": {
+        "type": "object",
+        "properties": {
+          "auth": {
+            "$ref": "#/components/schemas/SourceConfigChatworkAuth"
+          },
+          "allowed_http_methods": {
+            "$ref": "#/components/schemas/SourceAllowedHTTPMethod"
+          },
+          "custom_response": {
+            "$ref": "#/components/schemas/SourceCustomResponse"
+          }
+        },
+        "additionalProperties": false,
+        "description": "The type config for CHATWORK. Requires type to be `CHATWORK`.",
+        "x-docs-type": "CHATWORK",
+        "x-docs-external-url": "https://developer.chatwork.com/docs/webhook"
+      },
+      "SourceConfigFinchAuth": {
+        "type": "object",
+        "properties": {
+          "webhook_secret_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_secret_key"
+        ],
+        "additionalProperties": false,
+        "nullable": true,
+        "x-docs-type": "Finch"
+      },
+      "SourceTypeConfigFINCH": {
+        "type": "object",
+        "properties": {
+          "auth": {
+            "$ref": "#/components/schemas/SourceConfigFinchAuth"
+          },
+          "allowed_http_methods": {
+            "$ref": "#/components/schemas/SourceAllowedHTTPMethod"
+          },
+          "custom_response": {
+            "$ref": "#/components/schemas/SourceCustomResponse"
+          }
+        },
+        "additionalProperties": false,
+        "description": "The type config for FINCH. Requires type to be `FINCH`.",
+        "x-docs-type": "FINCH",
+        "x-docs-external-url": "https://developer.tryfinch.com/developer-resources/Webhooks"
+      },
+      "SourceConfigFrame.ioAuth": {
+        "type": "object",
+        "properties": {
+          "webhook_secret_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_secret_key"
+        ],
+        "additionalProperties": false,
+        "nullable": true,
+        "x-docs-type": "Frame.io"
+      },
+      "SourceTypeConfigFRAME_IO": {
+        "type": "object",
+        "properties": {
+          "auth": {
+            "$ref": "#/components/schemas/SourceConfigFrame.ioAuth"
+          },
+          "allowed_http_methods": {
+            "$ref": "#/components/schemas/SourceAllowedHTTPMethod"
+          },
+          "custom_response": {
+            "$ref": "#/components/schemas/SourceCustomResponse"
+          }
+        },
+        "additionalProperties": false,
+        "description": "The type config for FRAME_IO. Requires type to be `FRAME_IO`.",
+        "x-docs-type": "FRAME_IO",
+        "x-docs-external-url": "https://next.developer.frame.io/platform/docs/guides/webhooks"
+      },
+      "SourceConfigGreenhouseAuth": {
+        "type": "object",
+        "properties": {
+          "webhook_secret_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_secret_key"
+        ],
+        "additionalProperties": false,
+        "nullable": true,
+        "x-docs-type": "Greenhouse"
+      },
+      "SourceTypeConfigGREENHOUSE": {
+        "type": "object",
+        "properties": {
+          "auth": {
+            "$ref": "#/components/schemas/SourceConfigGreenhouseAuth"
+          },
+          "allowed_http_methods": {
+            "$ref": "#/components/schemas/SourceAllowedHTTPMethod"
+          },
+          "custom_response": {
+            "$ref": "#/components/schemas/SourceCustomResponse"
+          }
+        },
+        "additionalProperties": false,
+        "description": "The type config for GREENHOUSE. Requires type to be `GREENHOUSE`.",
+        "x-docs-type": "GREENHOUSE",
+        "x-docs-external-url": "https://developers.greenhouse.io/webhooks.html"
+      },
+      "SourceConfigJuroAuth": {
+        "type": "object",
+        "properties": {
+          "webhook_secret_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_secret_key"
+        ],
+        "additionalProperties": false,
+        "nullable": true,
+        "x-docs-type": "Juro"
+      },
+      "SourceTypeConfigJURO": {
+        "type": "object",
+        "properties": {
+          "allowed_http_methods": {
+            "$ref": "#/components/schemas/SourceAllowedHTTPMethod"
+          },
+          "auth": {
+            "$ref": "#/components/schemas/SourceConfigJuroAuth"
+          },
+          "custom_response": {
+            "$ref": "#/components/schemas/SourceCustomResponse"
+          }
+        },
+        "additionalProperties": false,
+        "description": "The type config for JURO. Requires type to be `JURO`.",
+        "x-docs-type": "JURO",
+        "x-docs-external-url": "https://api-docs.juro.com/"
+      },
+      "SourceConfigMixmaxAuth": {
+        "type": "object",
+        "properties": {
+          "webhook_secret_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_secret_key"
+        ],
+        "additionalProperties": false,
+        "nullable": true,
+        "x-docs-type": "Mixmax"
+      },
+      "SourceTypeConfigMIXMAX": {
+        "type": "object",
+        "properties": {
+          "auth": {
+            "$ref": "#/components/schemas/SourceConfigMixmaxAuth"
+          },
+          "allowed_http_methods": {
+            "$ref": "#/components/schemas/SourceAllowedHTTPMethod"
+          },
+          "custom_response": {
+            "$ref": "#/components/schemas/SourceCustomResponse"
+          }
+        },
+        "additionalProperties": false,
+        "description": "The type config for MIXMAX. Requires type to be `MIXMAX`.",
+        "x-docs-type": "MIXMAX",
+        "x-docs-external-url": "https://developer.mixmax.com/reference/callrecordingavailablewebhook"
+      },
+      "SourceConfigOutlineAuth": {
+        "type": "object",
+        "properties": {
+          "webhook_secret_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_secret_key"
+        ],
+        "additionalProperties": false,
+        "nullable": true,
+        "x-docs-type": "Outline"
+      },
+      "SourceTypeConfigOUTLINE": {
+        "type": "object",
+        "properties": {
+          "auth": {
+            "$ref": "#/components/schemas/SourceConfigOutlineAuth"
+          },
+          "allowed_http_methods": {
+            "$ref": "#/components/schemas/SourceAllowedHTTPMethod"
+          },
+          "custom_response": {
+            "$ref": "#/components/schemas/SourceCustomResponse"
+          }
+        },
+        "additionalProperties": false,
+        "description": "The type config for OUTLINE. Requires type to be `OUTLINE`.",
+        "x-docs-type": "OUTLINE",
+        "x-docs-external-url": "https://www.getoutline.com/developers"
+      },
+      "SourceConfigPatreonAuth": {
+        "type": "object",
+        "properties": {
+          "webhook_secret_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_secret_key"
+        ],
+        "additionalProperties": false,
+        "nullable": true,
+        "x-docs-type": "Patreon"
+      },
+      "SourceTypeConfigPATREON": {
+        "type": "object",
+        "properties": {
+          "auth": {
+            "$ref": "#/components/schemas/SourceConfigPatreonAuth"
+          },
+          "allowed_http_methods": {
+            "$ref": "#/components/schemas/SourceAllowedHTTPMethod"
+          },
+          "custom_response": {
+            "$ref": "#/components/schemas/SourceCustomResponse"
+          }
+        },
+        "additionalProperties": false,
+        "description": "The type config for PATREON. Requires type to be `PATREON`.",
+        "x-docs-type": "PATREON",
+        "x-docs-external-url": "https://docs.patreon.com/#webhooks"
+      },
+      "SourceConfigPersonioAuth": {
+        "type": "object",
+        "properties": {
+          "webhook_secret_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_secret_key"
+        ],
+        "additionalProperties": false,
+        "nullable": true,
+        "x-docs-type": "Personio"
+      },
+      "SourceTypeConfigPERSONIO": {
+        "type": "object",
+        "properties": {
+          "auth": {
+            "$ref": "#/components/schemas/SourceConfigPersonioAuth"
+          },
+          "allowed_http_methods": {
+            "$ref": "#/components/schemas/SourceAllowedHTTPMethod"
+          },
+          "custom_response": {
+            "$ref": "#/components/schemas/SourceCustomResponse"
+          }
+        },
+        "additionalProperties": false,
+        "description": "The type config for PERSONIO. Requires type to be `PERSONIO`.",
+        "x-docs-type": "PERSONIO",
+        "x-docs-external-url": "https://developer.personio.de/reference/webhooks"
+      },
+      "SourceConfigPinwheelAuth": {
+        "type": "object",
+        "properties": {
+          "webhook_secret_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_secret_key"
+        ],
+        "additionalProperties": false,
+        "nullable": true,
+        "x-docs-type": "Pinwheel"
+      },
+      "SourceTypeConfigPINWHEEL": {
+        "type": "object",
+        "properties": {
+          "auth": {
+            "$ref": "#/components/schemas/SourceConfigPinwheelAuth"
+          },
+          "allowed_http_methods": {
+            "$ref": "#/components/schemas/SourceAllowedHTTPMethod"
+          },
+          "custom_response": {
+            "$ref": "#/components/schemas/SourceCustomResponse"
+          }
+        },
+        "additionalProperties": false,
+        "description": "The type config for PINWHEEL. Requires type to be `PINWHEEL`.",
+        "x-docs-type": "PINWHEEL",
+        "x-docs-external-url": "https://docs.pinwheelapi.com/public/docs/webhook-signature-verification"
+      },
+      "SourceConfigPortport.ioAuth": {
+        "type": "object",
+        "properties": {
+          "webhook_secret_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_secret_key"
+        ],
+        "additionalProperties": false,
+        "nullable": true,
+        "x-docs-type": "Port (port.io)"
+      },
+      "SourceTypeConfigPORT_IO": {
+        "type": "object",
+        "properties": {
+          "allowed_http_methods": {
+            "$ref": "#/components/schemas/SourceAllowedHTTPMethod"
+          },
+          "auth": {
+            "$ref": "#/components/schemas/SourceConfigPortport.ioAuth"
+          },
+          "custom_response": {
+            "$ref": "#/components/schemas/SourceCustomResponse"
+          }
+        },
+        "additionalProperties": false,
+        "description": "The type config for PORT_IO. Requires type to be `PORT_IO`.",
+        "x-docs-type": "PORT_IO",
+        "x-docs-external-url": "https://docs.port.io/workflows/actions-and-automations/setup-backend/webhook/signature-verification"
+      },
+      "SourceConfigPrintfulAuth": {
+        "type": "object",
+        "properties": {
+          "webhook_secret_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_secret_key"
+        ],
+        "additionalProperties": false,
+        "nullable": true,
+        "x-docs-type": "Printful"
+      },
+      "SourceTypeConfigPRINTFUL": {
+        "type": "object",
+        "properties": {
+          "auth": {
+            "$ref": "#/components/schemas/SourceConfigPrintfulAuth"
+          },
+          "allowed_http_methods": {
+            "$ref": "#/components/schemas/SourceAllowedHTTPMethod"
+          },
+          "custom_response": {
+            "$ref": "#/components/schemas/SourceCustomResponse"
+          }
+        },
+        "additionalProperties": false,
+        "description": "The type config for PRINTFUL. Requires type to be `PRINTFUL`.",
+        "x-docs-type": "PRINTFUL",
+        "x-docs-external-url": "https://developers.printful.com/docs/v2-beta/"
+      },
+      "SourceConfigRootlyAuth": {
+        "type": "object",
+        "properties": {
+          "webhook_secret_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_secret_key"
+        ],
+        "additionalProperties": false,
+        "nullable": true,
+        "x-docs-type": "Rootly"
+      },
+      "SourceTypeConfigROOTLY": {
+        "type": "object",
+        "properties": {
+          "auth": {
+            "$ref": "#/components/schemas/SourceConfigRootlyAuth"
+          },
+          "allowed_http_methods": {
+            "$ref": "#/components/schemas/SourceAllowedHTTPMethod"
+          },
+          "custom_response": {
+            "$ref": "#/components/schemas/SourceCustomResponse"
+          }
+        },
+        "additionalProperties": false,
+        "description": "The type config for ROOTLY. Requires type to be `ROOTLY`.",
+        "x-docs-type": "ROOTLY",
+        "x-docs-external-url": "https://docs.rootly.com/configuration/webhooks"
+      },
+      "SourceConfigSalesforgeAuth": {
+        "type": "object",
+        "properties": {
+          "webhook_secret_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_secret_key"
+        ],
+        "additionalProperties": false,
+        "nullable": true,
+        "x-docs-type": "Salesforge"
+      },
+      "SourceTypeConfigSALESFORGE": {
+        "type": "object",
+        "properties": {
+          "auth": {
+            "$ref": "#/components/schemas/SourceConfigSalesforgeAuth"
+          },
+          "allowed_http_methods": {
+            "$ref": "#/components/schemas/SourceAllowedHTTPMethod"
+          },
+          "custom_response": {
+            "$ref": "#/components/schemas/SourceCustomResponse"
+          }
+        },
+        "additionalProperties": false,
+        "description": "The type config for SALESFORGE. Requires type to be `SALESFORGE`.",
+        "x-docs-type": "SALESFORGE",
+        "x-docs-external-url": "https://developer.salesforge.ai/products/salesforge/verify-webhook-signatures"
+      },
+      "SourceConfigScalrAuth": {
+        "type": "object",
+        "properties": {
+          "webhook_secret_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_secret_key"
+        ],
+        "additionalProperties": false,
+        "nullable": true,
+        "x-docs-type": "Scalr"
+      },
+      "SourceTypeConfigSCALR": {
+        "type": "object",
+        "properties": {
+          "auth": {
+            "$ref": "#/components/schemas/SourceConfigScalrAuth"
+          },
+          "allowed_http_methods": {
+            "$ref": "#/components/schemas/SourceAllowedHTTPMethod"
+          },
+          "custom_response": {
+            "$ref": "#/components/schemas/SourceCustomResponse"
+          }
+        },
+        "additionalProperties": false,
+        "description": "The type config for SCALR. Requires type to be `SCALR`.",
+        "x-docs-type": "SCALR",
+        "x-docs-external-url": "https://docs.scalr.io/docs/webhooks"
+      },
+      "SourceConfigSynthesiaAuth": {
+        "type": "object",
+        "properties": {
+          "webhook_secret_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_secret_key"
+        ],
+        "additionalProperties": false,
+        "nullable": true,
+        "x-docs-type": "Synthesia"
+      },
+      "SourceTypeConfigSYNTHESIA": {
+        "type": "object",
+        "properties": {
+          "auth": {
+            "$ref": "#/components/schemas/SourceConfigSynthesiaAuth"
+          },
+          "allowed_http_methods": {
+            "$ref": "#/components/schemas/SourceAllowedHTTPMethod"
+          },
+          "custom_response": {
+            "$ref": "#/components/schemas/SourceCustomResponse"
+          }
+        },
+        "additionalProperties": false,
+        "description": "The type config for SYNTHESIA. Requires type to be `SYNTHESIA`.",
+        "x-docs-type": "SYNTHESIA",
+        "x-docs-external-url": "https://docs.synthesia.io/reference/verifying-synthesia-signatures"
+      },
+      "SourceConfigXobinAuth": {
+        "type": "object",
+        "properties": {
+          "webhook_secret_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_secret_key"
+        ],
+        "additionalProperties": false,
+        "nullable": true,
+        "x-docs-type": "Xobin"
+      },
+      "SourceTypeConfigXOBIN": {
+        "type": "object",
+        "properties": {
+          "auth": {
+            "$ref": "#/components/schemas/SourceConfigXobinAuth"
+          },
+          "allowed_http_methods": {
+            "$ref": "#/components/schemas/SourceAllowedHTTPMethod"
+          },
+          "custom_response": {
+            "$ref": "#/components/schemas/SourceCustomResponse"
+          }
+        },
+        "additionalProperties": false,
+        "description": "The type config for XOBIN. Requires type to be `XOBIN`.",
+        "x-docs-type": "XOBIN",
+        "x-docs-external-url": "https://app.xobin.com/api/docs/track-applicant-webhooks.html"
+      },
+      "SourceConfigZocdocAuth": {
+        "type": "object",
+        "properties": {
+          "webhook_secret_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_secret_key"
+        ],
+        "additionalProperties": false,
+        "nullable": true,
+        "x-docs-type": "Zocdoc"
+      },
+      "SourceTypeConfigZOCDOC": {
+        "type": "object",
+        "properties": {
+          "auth": {
+            "$ref": "#/components/schemas/SourceConfigZocdocAuth"
+          },
+          "allowed_http_methods": {
+            "$ref": "#/components/schemas/SourceAllowedHTTPMethod"
+          },
+          "custom_response": {
+            "$ref": "#/components/schemas/SourceCustomResponse"
+          }
+        },
+        "additionalProperties": false,
+        "description": "The type config for ZOCDOC. Requires type to be `ZOCDOC`.",
+        "x-docs-type": "ZOCDOC",
+        "x-docs-external-url": "https://api-docs.zocdoc.com/guides/webhooks"
+      },
       "SourceConfigGreenDotAuth": {
         "type": "object",
         "properties": {
@@ -41918,23 +43057,68 @@
         "x-docs-type": "USPS",
         "x-docs-external-url": "https://developers.usps.com/subscriptions-trackingv3r2#tag/Listener-URL-Specification/operation/post-notification"
       },
-      "SourceConfigWalmartAuth": {
+      "SourceConfigWalmartAuthAPIKey": {
+        "type": "object",
+        "properties": {
+          "header_key": {
+            "type": "string"
+          },
+          "api_key": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "x-docs-type": "API_KEY"
+      },
+      "SourceConfigWalmartAuthWalmartsignaturelegacy": {
         "type": "object",
         "properties": {
           "webhook_secret_key": {
             "type": "string"
           }
         },
-        "required": [
-          "webhook_secret_key"
-        ],
+        "additionalProperties": false,
+        "x-docs-type": "WALMART"
+      },
+      "SourceConfigWalmartAuthEmpty": {
+        "type": "object",
+        "properties": {
+          "webhook_secret_key": {
+            "type": "string"
+          }
+        },
         "additionalProperties": false,
         "nullable": true,
-        "x-docs-type": "Walmart"
+        "x-docs-hide": true,
+        "x-docs-nullable": true
+      },
+      "SourceConfigWalmartAuth": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SourceConfigWalmartAuthAPIKey"
+          },
+          {
+            "$ref": "#/components/schemas/SourceConfigWalmartAuthWalmartsignaturelegacy"
+          },
+          {
+            "$ref": "#/components/schemas/SourceConfigWalmartAuthEmpty"
+          }
+        ]
       },
       "SourceTypeConfigWALMART": {
         "type": "object",
         "properties": {
+          "auth_type": {
+            "type": "string",
+            "enum": [
+              "API_KEY",
+              "WALMART"
+            ],
+            "nullable": true
+          },
           "auth": {
             "$ref": "#/components/schemas/SourceConfigWalmartAuth"
           },
@@ -46990,23 +48174,72 @@
         "x-docs-type": "SUPABASE",
         "x-docs-external-url": "https://supabase.com/docs/guides/database/webhooks"
       },
-      "SourceConfigRevenueCatAuth": {
+      "SourceConfigRevenueCatAuthHMACsignature": {
         "type": "object",
         "properties": {
           "webhook_secret_key": {
             "type": "string"
           }
         },
-        "required": [
-          "webhook_secret_key"
-        ],
+        "additionalProperties": false,
+        "x-docs-type": "REVENUECAT"
+      },
+      "SourceConfigRevenueCatAuthAuthorizationheader": {
+        "type": "object",
+        "properties": {
+          "api_key": {
+            "type": "string"
+          },
+          "header_key": {
+            "type": "string",
+            "enum": [
+              "Authorization"
+            ],
+            "default": "Authorization"
+          }
+        },
+        "additionalProperties": false,
+        "x-docs-type": "API_KEY"
+      },
+      "SourceConfigRevenueCatAuthEmpty": {
+        "type": "object",
+        "properties": {
+          "webhook_secret_key": {
+            "type": "string"
+          }
+        },
         "additionalProperties": false,
         "nullable": true,
-        "x-docs-type": "RevenueCat"
+        "x-docs-hide": true,
+        "x-docs-nullable": true
+      },
+      "SourceConfigRevenueCatAuth": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SourceConfigRevenueCatAuthHMACsignature"
+          },
+          {
+            "$ref": "#/components/schemas/SourceConfigRevenueCatAuthAuthorizationheader"
+          },
+          {
+            "$ref": "#/components/schemas/SourceConfigRevenueCatAuthEmpty"
+          }
+        ]
       },
       "SourceTypeConfigREVENUECAT": {
         "type": "object",
         "properties": {
+          "auth_type": {
+            "type": "string",
+            "enum": [
+              "REVENUECAT",
+              "API_KEY"
+            ],
+            "nullable": true
+          },
           "auth": {
             "$ref": "#/components/schemas/SourceConfigRevenueCatAuth"
           },
@@ -47878,7 +49111,7 @@
         "x-docs-type": "AZURE_LOGIC_APPS",
         "x-docs-external-url": "https://learn.microsoft.com/en-us/azure/logic-apps/logic-apps-securing-a-logic-app"
       },
-      "SourceConfigBrevoAuth": {
+      "SourceConfigBrevoAuthBasicAuth": {
         "type": "object",
         "properties": {
           "username": {
@@ -47888,17 +49121,64 @@
             "type": "string"
           }
         },
-        "required": [
-          "username",
-          "password"
-        ],
+        "additionalProperties": false,
+        "x-docs-type": "BREVO"
+      },
+      "SourceConfigBrevoAuthAPIKey": {
+        "type": "object",
+        "properties": {
+          "header_key": {
+            "type": "string"
+          },
+          "api_key": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "x-docs-type": "API_KEY"
+      },
+      "SourceConfigBrevoAuthEmpty": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        },
         "additionalProperties": false,
         "nullable": true,
-        "x-docs-type": "Brevo"
+        "x-docs-hide": true,
+        "x-docs-nullable": true
+      },
+      "SourceConfigBrevoAuth": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SourceConfigBrevoAuthBasicAuth"
+          },
+          {
+            "$ref": "#/components/schemas/SourceConfigBrevoAuthAPIKey"
+          },
+          {
+            "$ref": "#/components/schemas/SourceConfigBrevoAuthEmpty"
+          }
+        ]
       },
       "SourceTypeConfigBREVO": {
         "type": "object",
         "properties": {
+          "auth_type": {
+            "type": "string",
+            "enum": [
+              "BREVO",
+              "API_KEY"
+            ],
+            "nullable": true
+          },
           "auth": {
             "$ref": "#/components/schemas/SourceConfigBrevoAuth"
           },
@@ -49209,9 +50489,6 @@
           },
           {
             "$ref": "#/components/schemas/SourceTypeConfigMANAGED"
-          },
-          {
-            "$ref": "#/components/schemas/SourceTypeConfigHOOKDECK_OUTPOST"
           },
           {
             "$ref": "#/components/schemas/SourceTypeConfigSANITY"
@@ -51092,6 +52369,69 @@
             "$ref": "#/components/schemas/SourceTypeConfigWHOOP"
           },
           {
+            "$ref": "#/components/schemas/SourceTypeConfigAHASEND"
+          },
+          {
+            "$ref": "#/components/schemas/SourceTypeConfigBILLIT"
+          },
+          {
+            "$ref": "#/components/schemas/SourceTypeConfigCHATWOOT"
+          },
+          {
+            "$ref": "#/components/schemas/SourceTypeConfigCHATWORK"
+          },
+          {
+            "$ref": "#/components/schemas/SourceTypeConfigFINCH"
+          },
+          {
+            "$ref": "#/components/schemas/SourceTypeConfigFRAME_IO"
+          },
+          {
+            "$ref": "#/components/schemas/SourceTypeConfigGREENHOUSE"
+          },
+          {
+            "$ref": "#/components/schemas/SourceTypeConfigJURO"
+          },
+          {
+            "$ref": "#/components/schemas/SourceTypeConfigMIXMAX"
+          },
+          {
+            "$ref": "#/components/schemas/SourceTypeConfigOUTLINE"
+          },
+          {
+            "$ref": "#/components/schemas/SourceTypeConfigPATREON"
+          },
+          {
+            "$ref": "#/components/schemas/SourceTypeConfigPERSONIO"
+          },
+          {
+            "$ref": "#/components/schemas/SourceTypeConfigPINWHEEL"
+          },
+          {
+            "$ref": "#/components/schemas/SourceTypeConfigPORT_IO"
+          },
+          {
+            "$ref": "#/components/schemas/SourceTypeConfigPRINTFUL"
+          },
+          {
+            "$ref": "#/components/schemas/SourceTypeConfigROOTLY"
+          },
+          {
+            "$ref": "#/components/schemas/SourceTypeConfigSALESFORGE"
+          },
+          {
+            "$ref": "#/components/schemas/SourceTypeConfigSCALR"
+          },
+          {
+            "$ref": "#/components/schemas/SourceTypeConfigSYNTHESIA"
+          },
+          {
+            "$ref": "#/components/schemas/SourceTypeConfigXOBIN"
+          },
+          {
+            "$ref": "#/components/schemas/SourceTypeConfigZOCDOC"
+          },
+          {
             "$ref": "#/components/schemas/SourceTypeConfigGREENDOT"
           },
           {
@@ -51812,7 +53152,6 @@
               "HTTP",
               "MCP_EVENTS",
               "MANAGED",
-              "HOOKDECK_OUTPOST",
               "SANITY",
               "BASELINKER",
               "BIGCOMMERCE",
@@ -52439,6 +53778,27 @@
               "USESEND",
               "VITABLE_HEALTH",
               "WHOOP",
+              "AHASEND",
+              "BILLIT",
+              "CHATWOOT",
+              "CHATWORK",
+              "FINCH",
+              "FRAME_IO",
+              "GREENHOUSE",
+              "JURO",
+              "MIXMAX",
+              "OUTLINE",
+              "PATREON",
+              "PERSONIO",
+              "PINWHEEL",
+              "PORT_IO",
+              "PRINTFUL",
+              "ROOTLY",
+              "SALESFORGE",
+              "SCALR",
+              "SYNTHESIA",
+              "XOBIN",
+              "ZOCDOC",
               "GREENDOT",
               "ZEROHASH",
               "ZIFT",
@@ -52679,7 +54039,6 @@
               "HTTP": "HTTP",
               "MCP_EVENTS": "MCP Events",
               "MANAGED": "Managed",
-              "HOOKDECK_OUTPOST": "Managed",
               "SANITY": "Sanity",
               "BASELINKER": "Baselinker",
               "BIGCOMMERCE": "BigCommerce",
@@ -53306,6 +54665,27 @@
               "USESEND": "useSend",
               "VITABLE_HEALTH": "Vitable Health",
               "WHOOP": "WHOOP",
+              "AHASEND": "AhaSend",
+              "BILLIT": "Billit",
+              "CHATWOOT": "Chatwoot",
+              "CHATWORK": "Chatwork",
+              "FINCH": "Finch",
+              "FRAME_IO": "Frame.io",
+              "GREENHOUSE": "Greenhouse",
+              "JURO": "Juro",
+              "MIXMAX": "Mixmax",
+              "OUTLINE": "Outline",
+              "PATREON": "Patreon",
+              "PERSONIO": "Personio",
+              "PINWHEEL": "Pinwheel",
+              "PORT_IO": "Port (port.io)",
+              "PRINTFUL": "Printful",
+              "ROOTLY": "Rootly",
+              "SALESFORGE": "Salesforge",
+              "SCALR": "Scalr",
+              "SYNTHESIA": "Synthesia",
+              "XOBIN": "Xobin",
+              "ZOCDOC": "Zocdoc",
               "GREENDOT": "Green Dot",
               "ZEROHASH": "Zero Hash",
               "ZIFT": "Zift",
@@ -53545,7 +54925,6 @@
               "HTTP": "http",
               "MCP_EVENTS": "mcp-events",
               "MANAGED": "managed",
-              "HOOKDECK_OUTPOST": "hookdeck-outpost",
               "SANITY": "sanity",
               "BASELINKER": "baselinker",
               "BIGCOMMERCE": "bigcommerce",
@@ -54172,6 +55551,27 @@
               "USESEND": "usesend",
               "VITABLE_HEALTH": "vitable-health",
               "WHOOP": "whoop",
+              "AHASEND": "ahasend",
+              "BILLIT": "billit",
+              "CHATWOOT": "chatwoot",
+              "CHATWORK": "chatwork",
+              "FINCH": "finch",
+              "FRAME_IO": "frame-io",
+              "GREENHOUSE": "greenhouse",
+              "JURO": "juro",
+              "MIXMAX": "mixmax",
+              "OUTLINE": "outline",
+              "PATREON": "patreon",
+              "PERSONIO": "personio",
+              "PINWHEEL": "pinwheel",
+              "PORT_IO": "port-io",
+              "PRINTFUL": "printful",
+              "ROOTLY": "rootly",
+              "SALESFORGE": "salesforge",
+              "SCALR": "scalr",
+              "SYNTHESIA": "synthesia",
+              "XOBIN": "xobin",
+              "ZOCDOC": "zocdoc",
               "GREENDOT": "greendot",
               "ZEROHASH": "zerohash",
               "ZIFT": "zift",
@@ -54456,6 +55856,13 @@
         },
         "additionalProperties": false
       },
+      "SourceConfigManagedAuth": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false,
+        "nullable": true,
+        "x-docs-type": "Managed"
+      },
       "SourceTypeConfig": {
         "type": "object",
         "properties": {},
@@ -54495,9 +55902,6 @@
           },
           {
             "$ref": "#/components/schemas/SourceTypeConfigMANAGED"
-          },
-          {
-            "$ref": "#/components/schemas/SourceTypeConfigHOOKDECK_OUTPOST"
           },
           {
             "$ref": "#/components/schemas/SourceTypeConfigSANITY",
@@ -56406,6 +57810,69 @@
           },
           {
             "$ref": "#/components/schemas/SourceTypeConfigWHOOP"
+          },
+          {
+            "$ref": "#/components/schemas/SourceTypeConfigAHASEND"
+          },
+          {
+            "$ref": "#/components/schemas/SourceTypeConfigBILLIT"
+          },
+          {
+            "$ref": "#/components/schemas/SourceTypeConfigCHATWOOT"
+          },
+          {
+            "$ref": "#/components/schemas/SourceTypeConfigCHATWORK"
+          },
+          {
+            "$ref": "#/components/schemas/SourceTypeConfigFINCH"
+          },
+          {
+            "$ref": "#/components/schemas/SourceTypeConfigFRAME_IO"
+          },
+          {
+            "$ref": "#/components/schemas/SourceTypeConfigGREENHOUSE"
+          },
+          {
+            "$ref": "#/components/schemas/SourceTypeConfigJURO"
+          },
+          {
+            "$ref": "#/components/schemas/SourceTypeConfigMIXMAX"
+          },
+          {
+            "$ref": "#/components/schemas/SourceTypeConfigOUTLINE"
+          },
+          {
+            "$ref": "#/components/schemas/SourceTypeConfigPATREON"
+          },
+          {
+            "$ref": "#/components/schemas/SourceTypeConfigPERSONIO"
+          },
+          {
+            "$ref": "#/components/schemas/SourceTypeConfigPINWHEEL"
+          },
+          {
+            "$ref": "#/components/schemas/SourceTypeConfigPORT_IO"
+          },
+          {
+            "$ref": "#/components/schemas/SourceTypeConfigPRINTFUL"
+          },
+          {
+            "$ref": "#/components/schemas/SourceTypeConfigROOTLY"
+          },
+          {
+            "$ref": "#/components/schemas/SourceTypeConfigSALESFORGE"
+          },
+          {
+            "$ref": "#/components/schemas/SourceTypeConfigSCALR"
+          },
+          {
+            "$ref": "#/components/schemas/SourceTypeConfigSYNTHESIA"
+          },
+          {
+            "$ref": "#/components/schemas/SourceTypeConfigXOBIN"
+          },
+          {
+            "$ref": "#/components/schemas/SourceTypeConfigZOCDOC"
           },
           {
             "$ref": "#/components/schemas/SourceTypeConfigGREENDOT"
@@ -61568,6 +63035,9 @@
                     "x-docs-type": "JSON"
                   }
                 },
+                "required": [
+                  "query"
+                ],
                 "additionalProperties": false
               }
             }
@@ -63024,6 +64494,9 @@
                     "x-docs-type": "JSON"
                   }
                 },
+                "required": [
+                  "query"
+                ],
                 "additionalProperties": false
               }
             }
@@ -64801,6 +66274,9 @@
                     "x-docs-type": "JSON"
                   }
                 },
+                "required": [
+                  "query"
+                ],
                 "additionalProperties": false
               }
             }
@@ -68707,6 +70183,70 @@
           },
           {
             "in": "query",
+            "name": "tls_version",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 64
+                  }
+                }
+              ],
+              "description": "Filter by the TLS version of the sender\u2019s connection, e.g. `TLSv1.3`"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tls_key_exchange_group",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 64
+                  }
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "neq": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 64
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 64
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "neq"
+                  ],
+                  "additionalProperties": false
+                }
+              ],
+              "description": "Filter by the TLS key exchange group of the sender\u2019s connection, e.g. `X25519MLKEM768`. Use `neq` to exclude groups: `tls_key_exchange_group[neq]=X25519MLKEM768` returns the requests without hybrid post-quantum key exchange, including `UNK` and `NONE`, plain HTTP requests and requests received before Hookdeck recorded TLS details"
+            }
+          },
+          {
+            "in": "query",
             "name": "search_term",
             "schema": {
               "type": "string",
@@ -70215,6 +71755,62 @@
                   "type": "boolean",
                   "description": "Filter by verification status"
                 },
+                "tls_version": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 64
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 64
+                      }
+                    }
+                  ],
+                  "description": "Filter by the TLS version of the sender\u2019s connection, e.g. `TLSv1.3`"
+                },
+                "tls_key_exchange_group": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 64
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 64
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "neq": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "maxLength": 64
+                            },
+                            {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "maxLength": 64
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "neq"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ],
+                  "description": "Filter by the TLS key exchange group of the sender\u2019s connection, e.g. `X25519MLKEM768`. Use `neq` to exclude groups: `tls_key_exchange_group[neq]=X25519MLKEM768` returns the requests without hybrid post-quantum key exchange, including `UNK` and `NONE`, plain HTTP requests and requests received before Hookdeck recorded TLS details"
+                },
                 "search_term": {
                   "type": "string",
                   "minLength": 3,
@@ -70629,6 +72225,62 @@
                         "type": "boolean",
                         "description": "Filter by verification status"
                       },
+                      "tls_version": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 64
+                          },
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "maxLength": 64
+                            }
+                          }
+                        ],
+                        "description": "Filter by the TLS version of the sender\u2019s connection, e.g. `TLSv1.3`"
+                      },
+                      "tls_key_exchange_group": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 64
+                          },
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "maxLength": 64
+                            }
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "neq": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "maxLength": 64
+                                  },
+                                  {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "maxLength": 64
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "neq"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ],
+                        "description": "Filter by the TLS key exchange group of the sender\u2019s connection, e.g. `X25519MLKEM768`. Use `neq` to exclude groups: `tls_key_exchange_group[neq]=X25519MLKEM768` returns the requests without hybrid post-quantum key exchange, including `UNK` and `NONE`, plain HTTP requests and requests received before Hookdeck recorded TLS details"
+                      },
                       "search_term": {
                         "type": "string",
                         "minLength": 3,
@@ -70949,6 +72601,62 @@
                 "verified": {
                   "type": "boolean",
                   "description": "Filter by verification status"
+                },
+                "tls_version": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 64
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 64
+                      }
+                    }
+                  ],
+                  "description": "Filter by the TLS version of the sender\u2019s connection, e.g. `TLSv1.3`"
+                },
+                "tls_key_exchange_group": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 64
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 64
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "neq": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "maxLength": 64
+                            },
+                            {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "maxLength": 64
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "neq"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ],
+                  "description": "Filter by the TLS key exchange group of the sender\u2019s connection, e.g. `X25519MLKEM768`. Use `neq` to exclude groups: `tls_key_exchange_group[neq]=X25519MLKEM768` returns the requests without hybrid post-quantum key exchange, including `UNK` and `NONE`, plain HTTP requests and requests received before Hookdeck recorded TLS details"
                 },
                 "search_term": {
                   "type": "string",
@@ -71409,6 +73117,62 @@
                   "type": "boolean",
                   "description": "Filter by verification status"
                 },
+                "tls_version": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 64
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 64
+                      }
+                    }
+                  ],
+                  "description": "Filter by the TLS version of the sender\u2019s connection, e.g. `TLSv1.3`"
+                },
+                "tls_key_exchange_group": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 64
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 64
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "neq": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "maxLength": 64
+                            },
+                            {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "maxLength": 64
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "neq"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ],
+                  "description": "Filter by the TLS key exchange group of the sender\u2019s connection, e.g. `X25519MLKEM768`. Use `neq` to exclude groups: `tls_key_exchange_group[neq]=X25519MLKEM768` returns the requests without hybrid post-quantum key exchange, including `UNK` and `NONE`, plain HTTP requests and requests received before Hookdeck recorded TLS details"
+                },
                 "search_term": {
                   "type": "string",
                   "minLength": 3,
@@ -71823,6 +73587,62 @@
                         "type": "boolean",
                         "description": "Filter by verification status"
                       },
+                      "tls_version": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 64
+                          },
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "maxLength": 64
+                            }
+                          }
+                        ],
+                        "description": "Filter by the TLS version of the sender\u2019s connection, e.g. `TLSv1.3`"
+                      },
+                      "tls_key_exchange_group": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 64
+                          },
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "maxLength": 64
+                            }
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "neq": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "maxLength": 64
+                                  },
+                                  {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "maxLength": 64
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "neq"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ],
+                        "description": "Filter by the TLS key exchange group of the sender\u2019s connection, e.g. `X25519MLKEM768`. Use `neq` to exclude groups: `tls_key_exchange_group[neq]=X25519MLKEM768` returns the requests without hybrid post-quantum key exchange, including `UNK` and `NONE`, plain HTTP requests and requests received before Hookdeck recorded TLS details"
+                      },
                       "search_term": {
                         "type": "string",
                         "minLength": 3,
@@ -71981,6 +73801,9 @@
                     "x-docs-type": "JSON"
                   }
                 },
+                "required": [
+                  "query"
+                ],
                 "additionalProperties": false
               }
             }
@@ -72116,6 +73939,62 @@
                 "verified": {
                   "type": "boolean",
                   "description": "Filter by verification status"
+                },
+                "tls_version": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 64
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 64
+                      }
+                    }
+                  ],
+                  "description": "Filter by the TLS version of the sender\u2019s connection, e.g. `TLSv1.3`"
+                },
+                "tls_key_exchange_group": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 64
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 64
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "neq": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "maxLength": 64
+                            },
+                            {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "maxLength": 64
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "neq"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ],
+                  "description": "Filter by the TLS key exchange group of the sender\u2019s connection, e.g. `X25519MLKEM768`. Use `neq` to exclude groups: `tls_key_exchange_group[neq]=X25519MLKEM768` returns the requests without hybrid post-quantum key exchange, including `UNK` and `NONE`, plain HTTP requests and requests received before Hookdeck recorded TLS details"
                 },
                 "search_term": {
                   "type": "string",
@@ -72469,7 +74348,6 @@
                     "HTTP",
                     "MCP_EVENTS",
                     "MANAGED",
-                    "HOOKDECK_OUTPOST",
                     "SANITY",
                     "BASELINKER",
                     "BIGCOMMERCE",
@@ -73096,6 +74974,27 @@
                     "USESEND",
                     "VITABLE_HEALTH",
                     "WHOOP",
+                    "AHASEND",
+                    "BILLIT",
+                    "CHATWOOT",
+                    "CHATWORK",
+                    "FINCH",
+                    "FRAME_IO",
+                    "GREENHOUSE",
+                    "JURO",
+                    "MIXMAX",
+                    "OUTLINE",
+                    "PATREON",
+                    "PERSONIO",
+                    "PINWHEEL",
+                    "PORT_IO",
+                    "PRINTFUL",
+                    "ROOTLY",
+                    "SALESFORGE",
+                    "SCALR",
+                    "SYNTHESIA",
+                    "XOBIN",
+                    "ZOCDOC",
                     "GREENDOT",
                     "ZEROHASH",
                     "ZIFT",
@@ -73340,7 +75239,6 @@
                       "HTTP",
                       "MCP_EVENTS",
                       "MANAGED",
-                      "HOOKDECK_OUTPOST",
                       "SANITY",
                       "BASELINKER",
                       "BIGCOMMERCE",
@@ -73967,6 +75865,27 @@
                       "USESEND",
                       "VITABLE_HEALTH",
                       "WHOOP",
+                      "AHASEND",
+                      "BILLIT",
+                      "CHATWOOT",
+                      "CHATWORK",
+                      "FINCH",
+                      "FRAME_IO",
+                      "GREENHOUSE",
+                      "JURO",
+                      "MIXMAX",
+                      "OUTLINE",
+                      "PATREON",
+                      "PERSONIO",
+                      "PINWHEEL",
+                      "PORT_IO",
+                      "PRINTFUL",
+                      "ROOTLY",
+                      "SALESFORGE",
+                      "SCALR",
+                      "SYNTHESIA",
+                      "XOBIN",
+                      "ZOCDOC",
                       "GREENDOT",
                       "ZEROHASH",
                       "ZIFT",
@@ -74348,7 +76267,6 @@
                       "HTTP",
                       "MCP_EVENTS",
                       "MANAGED",
-                      "HOOKDECK_OUTPOST",
                       "SANITY",
                       "BASELINKER",
                       "BIGCOMMERCE",
@@ -74975,6 +76893,27 @@
                       "USESEND",
                       "VITABLE_HEALTH",
                       "WHOOP",
+                      "AHASEND",
+                      "BILLIT",
+                      "CHATWOOT",
+                      "CHATWORK",
+                      "FINCH",
+                      "FRAME_IO",
+                      "GREENHOUSE",
+                      "JURO",
+                      "MIXMAX",
+                      "OUTLINE",
+                      "PATREON",
+                      "PERSONIO",
+                      "PINWHEEL",
+                      "PORT_IO",
+                      "PRINTFUL",
+                      "ROOTLY",
+                      "SALESFORGE",
+                      "SCALR",
+                      "SYNTHESIA",
+                      "XOBIN",
+                      "ZOCDOC",
                       "GREENDOT",
                       "ZEROHASH",
                       "ZIFT",
@@ -75291,7 +77230,6 @@
                       "HTTP",
                       "MCP_EVENTS",
                       "MANAGED",
-                      "HOOKDECK_OUTPOST",
                       "SANITY",
                       "BASELINKER",
                       "BIGCOMMERCE",
@@ -75918,6 +77856,27 @@
                       "USESEND",
                       "VITABLE_HEALTH",
                       "WHOOP",
+                      "AHASEND",
+                      "BILLIT",
+                      "CHATWOOT",
+                      "CHATWORK",
+                      "FINCH",
+                      "FRAME_IO",
+                      "GREENHOUSE",
+                      "JURO",
+                      "MIXMAX",
+                      "OUTLINE",
+                      "PATREON",
+                      "PERSONIO",
+                      "PINWHEEL",
+                      "PORT_IO",
+                      "PRINTFUL",
+                      "ROOTLY",
+                      "SALESFORGE",
+                      "SCALR",
+                      "SYNTHESIA",
+                      "XOBIN",
+                      "ZOCDOC",
                       "GREENDOT",
                       "ZEROHASH",
                       "ZIFT",
@@ -76371,7 +78330,6 @@
                       "HTTP",
                       "MCP_EVENTS",
                       "MANAGED",
-                      "HOOKDECK_OUTPOST",
                       "SANITY",
                       "BASELINKER",
                       "BIGCOMMERCE",
@@ -76998,6 +78956,27 @@
                       "USESEND",
                       "VITABLE_HEALTH",
                       "WHOOP",
+                      "AHASEND",
+                      "BILLIT",
+                      "CHATWOOT",
+                      "CHATWORK",
+                      "FINCH",
+                      "FRAME_IO",
+                      "GREENHOUSE",
+                      "JURO",
+                      "MIXMAX",
+                      "OUTLINE",
+                      "PATREON",
+                      "PERSONIO",
+                      "PINWHEEL",
+                      "PORT_IO",
+                      "PRINTFUL",
+                      "ROOTLY",
+                      "SALESFORGE",
+                      "SCALR",
+                      "SYNTHESIA",
+                      "XOBIN",
+                      "ZOCDOC",
                       "GREENDOT",
                       "ZEROHASH",
                       "ZIFT",
@@ -78820,7 +80799,6 @@
                           "HTTP",
                           "MCP_EVENTS",
                           "MANAGED",
-                          "HOOKDECK_OUTPOST",
                           "SANITY",
                           "BASELINKER",
                           "BIGCOMMERCE",
@@ -79447,6 +81425,27 @@
                           "USESEND",
                           "VITABLE_HEALTH",
                           "WHOOP",
+                          "AHASEND",
+                          "BILLIT",
+                          "CHATWOOT",
+                          "CHATWORK",
+                          "FINCH",
+                          "FRAME_IO",
+                          "GREENHOUSE",
+                          "JURO",
+                          "MIXMAX",
+                          "OUTLINE",
+                          "PATREON",
+                          "PERSONIO",
+                          "PINWHEEL",
+                          "PORT_IO",
+                          "PRINTFUL",
+                          "ROOTLY",
+                          "SALESFORGE",
+                          "SCALR",
+                          "SYNTHESIA",
+                          "XOBIN",
+                          "ZOCDOC",
                           "GREENDOT",
                           "ZEROHASH",
                           "ZIFT",
@@ -79838,7 +81837,6 @@
                           "HTTP",
                           "MCP_EVENTS",
                           "MANAGED",
-                          "HOOKDECK_OUTPOST",
                           "SANITY",
                           "BASELINKER",
                           "BIGCOMMERCE",
@@ -80465,6 +82463,27 @@
                           "USESEND",
                           "VITABLE_HEALTH",
                           "WHOOP",
+                          "AHASEND",
+                          "BILLIT",
+                          "CHATWOOT",
+                          "CHATWORK",
+                          "FINCH",
+                          "FRAME_IO",
+                          "GREENHOUSE",
+                          "JURO",
+                          "MIXMAX",
+                          "OUTLINE",
+                          "PATREON",
+                          "PERSONIO",
+                          "PINWHEEL",
+                          "PORT_IO",
+                          "PRINTFUL",
+                          "ROOTLY",
+                          "SALESFORGE",
+                          "SCALR",
+                          "SYNTHESIA",
+                          "XOBIN",
+                          "ZOCDOC",
                           "GREENDOT",
                           "ZEROHASH",
                           "ZIFT",
